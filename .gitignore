@@ -1,0 +1,4 @@
+tools/work/
+# the record of each example (settings, sounds, notes) and its HTML fragment stay local
+assets/examples/*/example.json
+assets/examples/*/example.html

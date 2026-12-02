@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Reference Audio: Generated Sound as an Intermediate Step to Real Library Recordings in Film Sound Design</title>
+<meta name="description" content="Synthetic reference audio uses generated sound only to find a matching real recording in a sound library. A study with professional film sound designers, and an open-source Pro Tools plugin, backend and sound index.">
+<meta name="author" content="Christoph Johannes Weber, Ludwig Degenhardt, Rodolfo Anes Silveira, Andreas Butz, Sylvia Rothe">
+<meta name="theme-color" content="#080b10">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Synthetic Reference Audio">
+<meta property="og:description" content="Generated sound as an intermediate step to real library recordings in film sound design. Open-source Pro Tools plugin, backend and sound index.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#abstract">Skip to content</a>
+
+<!-- ============ Title ============ -->
+<header class="masthead wrap">
+  <p class="venue">Preprint <span aria-hidden="true">·</span> 2026 <span aria-hidden="true">·</span> Open Source</p>
+  <h1>Synthetic Reference Audio</h1>
+  <p class="subtitle">Generated Sound as an Intermediate Step to Real Library Recordings in Film Sound Design</p>
+
+  <ul class="authors" aria-label="Authors">
+    <li>Christoph Johannes Weber<sup>1,2</sup></li>
+    <li>Ludwig Degenhardt<sup>2</sup></li>
+    <li>Rodolfo Anes Silveira<sup>1</sup></li>
+    <li>Andreas Butz<sup>2</sup></li>
+    <li>Sylvia Rothe<sup>1</sup></li>
+  </ul>
+  <ul class="affiliations" aria-label="Affiliations">
+    <li><sup>1</sup>University of Television and Film Munich</li>
+    <li><sup>2</sup>LMU Munich</li>
+  </ul>
+
+  <nav class="links" aria-label="Resources">
+    <!-- The link to the paper, greyed out until the arXiv listing is online. Not edited by hand:
+         python tools/paper_link.py online <arXiv number>  sets it here, in the QR card and in the BibTeX entry. -->
+    <!--PAPER-BUTTON-->
+    <span class="btn is-off" aria-disabled="true" title="The preprint is on its way to arXiv">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+      Paper <small>arXiv, soon</small>
+    </span>
+    <!--/PAPER-BUTTON-->
+    <a class="btn" href="https://github.com/ai-sound-design" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+      Code
+    </a>
+    <a class="btn" href="https://github.com/ai-sound-design/installer/releases/latest" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>
+      Installer
+    </a>
+    <a class="btn" href="https://huggingface.co/datasets/ai-sound-design/bbc-sound-index" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+      Sound index
+    </a>
+    <a class="btn" href="#cite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h4v4c0 3-1.3 5-4 6M14 7h4v4c0 3-1.3 5-4 6"/></svg>
+      Cite
+    </a>
+  </nav>
+</header>
+
+<!-- ============ The method as a timeline ============ -->
+<figure class="hero wrap">
+  <div class="pipeline" tabindex="0" aria-label="The method as a timeline, described in the caption">
+  <p class="sr-only">Five lanes share one timeline. Lane 1, input: eight frames of an animated film without sound, showing a bird on a branch, a burrow in a forest, a large rabbit waking up, and a butterfly. Lane 2, spotting: markers with a range for each event read bird chirps, wing flaps, rustling in burrow, crawling over grass, yawn and stretch, sniffing, and butterfly, with an ambience range across the whole scene, forest at dawn. Lane 3, generation: dashed clips named after the events, one forest ambience over the full scene and one short clip per event, AI sound used as a reference only. Lane 4, retrieval: the real library recordings at full length, on four tracks because they are longer than the events; on each, the part that will be used lies under its event, and the rest is pale behind dashed cut lines. Lane 5, placement: only the used parts remain, trimmed to the events and joined on two tracks with fades, scissors marking where pieces were spliced.</p>
+  <div aria-hidden="true">
+  <div class="lanes">
+    <div class="ll"><span class="k">01 &middot; Input</span><b>Video without sound</b><span class="sub">silent picture</span></div>
+    <div class="lt frames">
+      <img src="assets/img/bbb-01.jpg" data-ev="bird" width="320" height="180" alt="">
+      <img src="assets/img/bbb-02.jpg" data-ev="wings" width="320" height="180" alt="">
+      <img src="assets/img/bbb-03.jpg" data-ev="amb" width="320" height="180" alt="">
+      <img src="assets/img/bbb-04.jpg" data-ev="rustle" width="320" height="180" alt="">
+      <img src="assets/img/bbb-05.jpg" data-ev="grass" width="320" height="180" alt="">
+      <img src="assets/img/bbb-06.jpg" data-ev="yawn" width="320" height="180" alt="">
+      <img src="assets/img/bbb-07.jpg" data-ev="sniff" width="320" height="180" alt="">
+      <img src="assets/img/bbb-08.jpg" data-ev="flutter" width="320" height="180" alt="">
+    </div>
+
+    <div class="ll sp"><span class="k">02 &middot; Spotting</span><b>AI sees the picture: what should be heard?</b></div>
+    <div class="lt mks">
+      <span class="mk" data-ev="bird" style="left:0.75%;width:11%">bird chirps</span>
+      <span class="mk" data-ev="wings" style="left:13.25%;width:11%">wing flaps</span>
+      <span class="mk" data-ev="rustle" style="left:38.25%;width:11%">rustling in burrow</span>
+      <span class="mk" data-ev="grass" style="left:50.75%;width:11%">crawling over grass</span>
+      <span class="mk" data-ev="yawn" style="left:63.25%;width:11%">yawn, stretch</span>
+      <span class="mk" data-ev="sniff" style="left:75.75%;width:11%">sniffing</span>
+      <span class="mk" data-ev="flutter" style="left:88.25%;width:11%">butterfly</span>
+      <span class="atmo" data-ev="amb">ambience across the whole scene: forest at dawn</span>
+    </div>
+
+    <div class="ll ge"><span class="k">03 &middot; Generation</span><b>AI sound per event, as a reference only</b></div>
+    <div class="lt tracks">
+      <div class="trk">
+        <div class="cl ge" data-ev="amb" style="left:0%;width:100%"><span>forest ambience at dawn</span><div class="wave" data-seed="5" data-n="240"></div></div>
+      </div>
+      <div class="trk">
+        <div class="cl ge" data-ev="bird" style="left:0.75%;width:11%"><span>bird chirps</span><div class="wave" data-seed="3" data-n="22"></div></div>
+        <div class="cl ge" data-ev="wings" style="left:13.25%;width:11%"><span>wing flaps</span><div class="wave" data-seed="9" data-n="22"></div></div>
+        <div class="cl ge" data-ev="rustle" style="left:38.25%;width:11%"><span>rustling</span><div class="wave" data-seed="11" data-n="22"></div></div>
+        <div class="cl ge" data-ev="grass" style="left:50.75%;width:11%"><span>crawling</span><div class="wave" data-seed="13" data-n="22"></div></div>
+        <div class="cl ge" data-ev="yawn" style="left:63.25%;width:11%"><span>yawn</span><div class="wave" data-seed="17" data-n="22"></div></div>
+        <div class="cl ge" data-ev="sniff" style="left:75.75%;width:11%"><span>sniffing</span><div class="wave" data-seed="19" data-n="22"></div></div>
+        <div class="cl ge" data-ev="flutter" style="left:88.25%;width:11%"><span>butterfly</span><div class="wave" data-seed="23" data-n="22"></div></div>
+      </div>
+    </div>
+
+    <div class="ll re"><span class="k">04 &middot; Retrieval</span><b>Each reference retrieves real recordings</b><span class="sub">audio-to-audio search<br>full length, as found</span></div>
+    <div class="lt tracks">
+      <div class="trk sm">
+        <div class="cl re" data-ev="amb" style="left:0%;width:41%"><span style="margin-left:calc(0% + 0px)">forest_dawn_01</span><div class="wave" data-seed="21" data-n="94"></div><i class="veil r" style="width:17.073%"></i></div>
+        <div class="cl re" data-ev="amb" style="left:61%;width:39%"><span style="margin-left:calc(17.949% + 2px)">meadow_birds_02</span><div class="wave" data-seed="24" data-n="90"></div><i class="veil l" style="width:17.949%"></i></div>
+      </div>
+      <div class="trk sm">
+        <div class="cl re" data-ev="amb" style="left:27%;width:48%"><span style="margin-left:calc(14.583% + 2px)">forest_dawn_04</span><div class="wave" data-seed="22" data-n="110"></div><i class="veil l" style="width:14.583%"></i><i class="veil r" style="width:14.583%"></i></div>
+      </div>
+      <div class="trk sm">
+        <div class="cl re" data-ev="bird" style="left:0%;width:10%"><span style="margin-left:calc(7.5% + 2px)">bird</span><div class="wave" data-seed="30" data-n="23"></div><i class="veil l" style="width:7.5%"></i><i class="veil r" style="width:37.5%"></i></div>
+        <div class="cl re" data-ev="wings" style="left:11%;width:19%"><span style="margin-left:calc(11.842% + 2px)">wings</span><div class="wave" data-seed="32" data-n="44"></div><i class="veil l" style="width:11.842%"></i><i class="veil r" style="width:30.263%"></i></div>
+        <div class="cl re" data-ev="grass" style="left:46%;width:13%"><span style="margin-left:calc(36.538% + 2px)">grass</span><div class="wave" data-seed="34" data-n="30"></div><i class="veil l" style="width:36.538%"></i><i class="veil r" style="width:21.154%"></i></div>
+        <div class="cl re" data-ev="yawn" style="left:60%;width:20%"><span style="margin-left:calc(16.25% + 2px)">yawn</span><div class="wave" data-seed="36" data-n="46"></div><i class="veil l" style="width:16.25%"></i><i class="veil r" style="width:28.75%"></i></div>
+        <div class="cl re" data-ev="flutter" style="left:81%;width:19%"><span style="margin-left:calc(38.158% + 2px)">flutter</span><div class="wave" data-seed="38" data-n="44"></div><i class="veil l" style="width:38.158%"></i><i class="veil r" style="width:3.947%"></i></div>
+      </div>
+      <div class="trk sm">
+        <div class="cl re" data-ev="bird" style="left:3%;width:17%"><span style="margin-left:calc(19.118% + 2px)">bird</span><div class="wave" data-seed="31" data-n="39"></div><i class="veil l" style="width:19.118%"></i><i class="veil r" style="width:48.529%"></i></div>
+        <div class="cl re" data-ev="rustle" style="left:31%;width:22%"><span style="margin-left:calc(32.955% + 2px)">rustle</span><div class="wave" data-seed="33" data-n="51"></div><i class="veil l" style="width:32.955%"></i><i class="veil r" style="width:17.045%"></i></div>
+        <div class="cl re" data-ev="grass" style="left:54%;width:14%"><span style="margin-left:calc(16.071% + 2px)">grass</span><div class="wave" data-seed="35" data-n="32"></div><i class="veil l" style="width:16.071%"></i><i class="veil r" style="width:44.643%"></i></div>
+        <div class="cl re" data-ev="sniff" style="left:70%;width:22%"><span style="margin-left:calc(26.136% + 2px)">sniff</span><div class="wave" data-seed="37" data-n="51"></div><i class="veil l" style="width:26.136%"></i><i class="veil r" style="width:23.864%"></i></div>
+      </div>
+    </div>
+
+    <div class="ll pl"><span class="k">05 &middot; Placement</span><b>Trimmed and placed at the marker</b><span class="sub">also spliced from several</span></div>
+    <div class="lt tracks">
+      <div class="trk">
+        <div class="cl pl" data-ev="amb" style="left:0%;width:34%"><span>forest_dawn_01</span><div class="wave" data-seed="21" data-n="82"></div></div>
+        <div class="cl pl" data-ev="amb" style="left:34%;width:34%"><span>forest_dawn_04</span><div class="wave" data-seed="22" data-n="82"></div></div>
+        <div class="cl pl" data-ev="amb" style="left:68%;width:32%"><span>meadow_birds_02</span><div class="wave" data-seed="24" data-n="77"></div></div>
+        <span class="cut" style="left:34%">&#x2702;&#xFE0E;</span>
+        <span class="cut" style="left:68%">&#x2702;&#xFE0E;</span>
+      </div>
+      <div class="trk">
+        <div class="cl pl" data-ev="bird" style="left:0.75%;width:5.5%"><span>bird</span><div class="wave" data-seed="30" data-n="12"></div></div>
+        <div class="cl pl" data-ev="bird" style="left:6.25%;width:5.5%"><span>bird</span><div class="wave" data-seed="31" data-n="12"></div></div>
+        <div class="cl pl" data-ev="wings" style="left:13.25%;width:11%"><span>wings</span><div class="wave" data-seed="32" data-n="22"></div></div>
+        <div class="cl pl" data-ev="rustle" style="left:38.25%;width:11%"><span>rustle</span><div class="wave" data-seed="33" data-n="22"></div></div>
+        <div class="cl pl" data-ev="grass" style="left:50.75%;width:5.5%"><span>grass</span><div class="wave" data-seed="34" data-n="12"></div></div>
+        <div class="cl pl" data-ev="grass" style="left:56.25%;width:5.5%"><span>grass</span><div class="wave" data-seed="35" data-n="12"></div></div>
+        <div class="cl pl" data-ev="yawn" style="left:63.25%;width:11%"><span>yawn</span><div class="wave" data-seed="36" data-n="22"></div></div>
+        <div class="cl pl" data-ev="sniff" style="left:75.75%;width:11%"><span>sniff</span><div class="wave" data-seed="37" data-n="22"></div></div>
+        <div class="cl pl" data-ev="flutter" style="left:88.25%;width:11%"><span>flutter</span><div class="wave" data-seed="38" data-n="22"></div></div>
+        <span class="cut" style="left:6.25%">&#x2702;&#xFE0E;</span>
+        <span class="cut" style="left:56.25%">&#x2702;&#xFE0E;</span>
+      </div>
+    </div>
+  </div>
+  </div>
+  </div>
+  <figcaption><b>From silent picture to library sound.</b> Spotting marks what should be heard. A model renders one sound per event, and each of these sounds is used only to find the most similar real recordings in the library, which are trimmed to the event and placed at its marker. Nothing generated reaches the deliverable. Frames from <cite>Big Buck Bunny</cite>, © 2008 Blender Foundation, CC&nbsp;BY&nbsp;3.0.</figcaption>
+</figure>
+
+<!-- ============ Section navigation ============ -->
+<nav class="sitenav" aria-label="Sections">
+  <div class="sitenav-inner wrap">
+    <a href="#abstract">Abstract</a>
+    <a href="#listen">Listen</a>
+    <div class="stepper">
+      <a href="#spotting"><span class="num n-sp">01</span>Spotting</a><span class="dash" aria-hidden="true"></span>
+      <a href="#generation"><span class="num n-ge">02</span>Generation</a><span class="dash" aria-hidden="true"></span>
+      <a href="#retrieval"><span class="num n-re">03</span>Retrieval</a><span class="dash" aria-hidden="true"></span>
+      <a href="#placement"><span class="num n-pl">04</span>Placement</a>
+    </div>
+    <a href="#tool">Tool</a>
+    <a href="#study">Study</a>
+    <a href="#code">Open source</a>
+    <a href="#cite">Cite</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============ Abstract ============ -->
+<section class="section wrap" id="abstract">
+  <div class="section-head"><h2>Abstract</h2></div>
+  <div class="abstract">
+    <p>AI-generated audio has become very feasible in film sound design, but it affects the sound designers’ sense of authorship. We interviewed five professionals and built three concepts they envisioned into a Pro Tools plugin. Thirteen professionals then used this in their own environments for a total of almost 24 hours. When the system only marked where sound was needed (spotting), perceived authorship, psychological ownership, expressiveness, and authentic pride did not differ significantly from unaided work. When it supplied the sound (recommendation, generation), authorship, ownership, and pride fell with large effects, and real recordings fared no better than generated sound, but were preferred. We therefore developed <em>synthetic reference audio</em> (SRA), a method that uses generated sound only for retrieving a matching library recording. Four of five participants rated this an improvement and all expected the sound design to remain their own. Our plugin, services, and index are all open source.</p>
+  </div>
+</section>
+
+<!-- ============ Listen ============ -->
+<section class="section wrap" id="listen">
+  <div class="section-head">
+    <h2>One picture, three soundtracks</h2>
+    <p>Synthetic reference audio, audible</p>
+  </div>
+  <div class="ex-head">
+    <p class="intro">Press play and a clip runs three times: as the silent input, then with the sound a model generated for every event, then with the library recordings those generated sounds retrieved. The generated sounds are the query. The recordings are what is placed in the session. A click on a stage jumps to it.</p>
+  </div>
+
+  <div class="examples">
+  <!--EXAMPLES-->
+    <article class="example" data-example data-on="none" id="ex-stream-and-bird">
+      <div class="ex-player">
+        <div class="ex-stage">
+          <video class="ex-video" muted playsinline preload="metadata" width="1280" height="720" poster="assets/examples/stream-and-bird/poster.jpg">
+            <source src="assets/examples/stream-and-bird/picture.mp4" type="video/mp4">
+          </video>
+          <audio data-track="gen" preload="auto" src="assets/examples/stream-and-bird/generated.m4a"></audio>
+          <audio data-track="lib" preload="auto" src="assets/examples/stream-and-bird/library.m4a"></audio>
+          <span class="ex-now" aria-live="polite">Silent picture</span>
+          <button class="ex-big" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        </div>
+        <div class="ex-bar">
+          <button class="ex-pp" type="button" aria-label="Play or pause">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <input class="ex-seek" type="range" min="0" max="1000" value="0" aria-label="Position in the clip">
+          <span class="ex-time">0:00 / 0:09</span>
+        </div>
+        <div class="ex-switch" role="radiogroup" aria-label="What is audible">
+          <button type="button" role="radio" aria-checked="true" data-set="none"><span class="k">1 · Input</span><b>Silent picture</b></button>
+          <button type="button" role="radio" aria-checked="false" data-set="gen"><span class="k">2 · Generation</span><b>Generated reference</b></button>
+          <button type="button" role="radio" aria-checked="false" data-set="lib"><span class="k">3 · Placement</span><b>Library recordings</b></button>
+        </div>
+      </div>
+      <div class="ex-text">
+        <h3>A stream, a bird</h3>
+        <p>6 sound events given as markers for 9 seconds of picture, 6 of them placed from the library.</p>
+        <div class="ex-scroll" tabindex="0">
+          <table class="ex-events">
+            <caption>Event and the recording it retrieved</caption>
+            <tr><th scope="row">Forest, early morning <small>0.0–8.9 s · ambience</small></th><td>Morning. Several birds singing and calling. Slight wind in trees. Distant waterfall. <span class="t">BBC NHU05089075 · from 0:26 in the recording · similarity 0.68</span></td></tr>
+            <tr><th scope="row">Stream <small>0.0–3.9 s · sfx</small></th><td>Small stream. <span class="t">BBC 07044100 · from 1:26 in the recording · similarity 0.76</span></td></tr>
+            <tr><th scope="row">Bird screeches <small>4.4–5.4 s · sfx</small></th><td>CU calls and display calls. Parrots and other birds in b/g. Recorded in captivity. <span class="t">BBC NHU05048080 · from 0:48 in the recording · similarity 0.76</span></td></tr>
+            <tr><th scope="row">Wing stretch <small>5.5–6.4 s · foley</small></th><td>Birds in flight. <span class="t">BBC NHU05098099 · from 1:04 in the recording · similarity 0.67</span></td></tr>
+            <tr><th scope="row">Bird screeches again <small>8.0–8.6 s · sfx</small></th><td>South American parrot talking and screeching. <span class="t">BBC 07034176 · from 0:32 in the recording · similarity 0.73</span></td></tr>
+            <tr><th scope="row">Nut on the head <small>8.5–8.9 s · sfx</small></th><td>Ball, kicked once. <span class="t">BBC 07051040 · from 0:02 in the recording · similarity 0.54</span></td></tr>
+          </table>
+        </div>
+        <p class="credit">Picture: <cite>Big Buck Bunny</cite>, © 2008 Blender Foundation, CC&nbsp;BY&nbsp;3.0, without its original sound. Recordings: BBC Sound Effects, bbc.co.uk, © BBC.</p>
+      </div>
+    </article>
+
+    <article class="example" data-example data-on="none" id="ex-waking-up">
+      <div class="ex-player">
+        <div class="ex-stage">
+          <video class="ex-video" muted playsinline preload="metadata" width="1280" height="720" poster="assets/examples/waking-up/poster.jpg">
+            <source src="assets/examples/waking-up/picture.mp4" type="video/mp4">
+          </video>
+          <audio data-track="gen" preload="auto" src="assets/examples/waking-up/generated.m4a"></audio>
+          <audio data-track="lib" preload="auto" src="assets/examples/waking-up/library.m4a"></audio>
+          <span class="ex-now" aria-live="polite">Silent picture</span>
+          <button class="ex-big" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        </div>
+        <div class="ex-bar">
+          <button class="ex-pp" type="button" aria-label="Play or pause">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <input class="ex-seek" type="range" min="0" max="1000" value="0" aria-label="Position in the clip">
+          <span class="ex-time">0:00 / 0:28</span>
+        </div>
+        <div class="ex-switch" role="radiogroup" aria-label="What is audible">
+          <button type="button" role="radio" aria-checked="true" data-set="none"><span class="k">1 · Input</span><b>Silent picture</b></button>
+          <button type="button" role="radio" aria-checked="false" data-set="gen"><span class="k">2 · Generation</span><b>Generated reference</b></button>
+          <button type="button" role="radio" aria-checked="false" data-set="lib"><span class="k">3 · Placement</span><b>Library recordings</b></button>
+        </div>
+      </div>
+      <div class="ex-text">
+        <h3>Waking up</h3>
+        <p>6 sound events given as markers for 28 seconds of picture, 6 of them placed from the library.</p>
+        <div class="ex-scroll" tabindex="0">
+          <table class="ex-events">
+            <caption>Event and the recording it retrieved</caption>
+            <tr><th scope="row">Forest edge, early morning <small>0.0–27.6 s · ambience</small></th><td>Dawn. Many birds calling and singing as the sun hits the top of the trees. Quiet insect sounds. <span class="t">BBC NHU05031035 · from 4:05 in the recording · similarity 0.60</span></td></tr>
+            <tr><th scope="row">Snoring <small>0.0–9.0 s · sfx</small></th><td>Man snoring. <span class="t">BBC 07034134 · from 0:32 in the recording · similarity 0.68</span></td></tr>
+            <tr><th scope="row">Crawling out of the burrow <small>10.5–14.7 s · foley</small></th><td>Rustling in dry vegetation. <span class="t">BBC NHU05103073 · from 0:51 in the recording · similarity 0.64</span></td></tr>
+            <tr><th scope="row">Yawn <small>16.0–19.0 s · sfx</small></th><td>Woman yawning. <span class="t">BBC 07034140 · from 0:00 in the recording · similarity 0.53</span></td></tr>
+            <tr><th scope="row">Steps in the grass <small>20.5–23.0 s · foley</small></th><td>Footsteps, one pair of feet walking in grass. <span class="t">BBC 07041193 · from 0:25 in the recording · similarity 0.60</span></td></tr>
+            <tr><th scope="row">Sniffing the morning air <small>24.0–27.0 s · sfx</small></th><td>moving and sniffing <span class="t">BBC NHU10337589 · from 0:23 in the recording · similarity 0.79</span></td></tr>
+          </table>
+        </div>
+        <p class="credit">Picture: <cite>Big Buck Bunny</cite>, © 2008 Blender Foundation, CC&nbsp;BY&nbsp;3.0, without its original sound. Recordings: BBC Sound Effects, bbc.co.uk, © BBC.</p>
+      </div>
+    </article>
+  <!--/EXAMPLES-->
+  </div>
+</section>
+
+<!-- ============ Method ============ -->
+<section class="section wrap" id="method">
+  <div class="section-head">
+    <h2>How it works</h2>
+    <p>The hybrid mode, one pass over a range of the timeline</p>
+  </div>
+
+  <div class="stages">
+    <article class="stage sp" id="spotting">
+      <p class="stage-no">01</p>
+      <h3>Spotting</h3>
+      <p class="lead">A vision-language model watches the picture and lists what should be heard.</p>
+      <p class="detail">A locally run vision-language model (Gemma&nbsp;4) is shown timecoded frames of the video in overlapping batches and returns the sound events they imply, each with a category (dialogue, Foley, SFX, ambience or music), a short description, and start and end times. Foley and SFX events are split at picture cuts, ambiences run across them. The designer can also pass existing markers instead.</p>
+    </article>
+
+    <article class="stage ge" id="generation">
+      <p class="stage-no">02</p>
+      <h3>Generation</h3>
+      <p class="lead">One generated candidate per event, never meant for the timeline.</p>
+      <p class="detail">For each event, a video-to-audio model (MMAudio or HunyuanVideo-Foley) renders a candidate from the event’s segment of the video, with the description as the prompt. With <i>Use database sounds</i>, this candidate does not go to the timeline. It becomes the query.</p>
+    </article>
+
+    <article class="stage re" id="retrieval">
+      <p class="stage-no">03</p>
+      <h3>Retrieval</h3>
+      <p class="lead">The candidate searches the library by sound, down to the second.</p>
+      <p class="detail">The library, the BBC Sound Effects archive or folders of the designer’s own recordings, is indexed by sound: every recording is cut into short overlapping windows, each embedded with CLAP, so a match returns not only a file but the position in it at which the sound occurs. The event’s description first proposes recordings by text, and the search by sound then selects the stretch most similar to the candidate. If no recording is similar enough, the generated sound stays in place as a placeholder.</p>
+    </article>
+
+    <article class="stage pl" id="placement">
+      <p class="stage-no">04</p>
+      <h3>Placement</h3>
+      <p class="lead">Real recordings land at the markers, trimmed and faded.</p>
+      <p class="detail">The plugin places the retrieved recording on one track per event at the marked position, trimmed to the event and with fades applied. Ambiences keep handles before and after the event for the fades. The generated audio reaches the session only if the designer ticks <i>Keep generated sounds</i>, which places each reference above the recording it retrieved, for comparison.</p>
+    </article>
+  </div>
+
+  <figure class="shot">
+    <img src="assets/img/hybrid-result.png" width="1920" height="1030" loading="lazy" decoding="async"
+         alt="Pro Tools after a hybrid run: a marker lane names the detected events, nine audio tracks below each hold library recordings placed at their events, and the plugin panel on the right shows the hybrid options and a summary line.">
+    <figcaption><b>One hybrid run as it lands in Pro Tools.</b> The markers from spotting above the timeline, one library recording per event on its own track, and the plugin panel with the options and the run summary.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ The tool ============ -->
+<section class="section wrap" id="tool">
+  <div class="section-head">
+    <h2>The tool</h2>
+    <p>A Pro Tools plugin, and the same modes in the browser</p>
+  </div>
+  <p class="intro">Synthetic reference audio ships as the hybrid mode of an open-source plugin for Avid Pro Tools, next to the three kinds of support the study compared. Results land directly in the session: as memory locations, as clips on their own tracks, in sync with the picture.</p>
+
+  <figure class="overview">
+    <div class="video-frame">
+      <video controls playsinline preload="none" width="1280" height="720" poster="assets/img/overview-poster.jpg"
+             aria-label="Overview video of the plugin, four and a half minutes, with sound">
+        <source src="assets/video/overview.mp4" type="video/mp4">
+        <a href="assets/video/overview.mp4">Download the overview video (MP4)</a>
+      </video>
+    </div>
+    <figcaption><b>Overview (4:27, with sound).</b> Four demonstrations of the revised prototype: spotting, generation, recommendation, and the hybrid mode.</figcaption>
+  </figure>
+
+  <div class="modes">
+    <figure class="mode">
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/img/mode-spotting-poster.jpg" aria-label="Demo of the spotting mode">
+          <source src="assets/video/mode-spotting.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="mode-no">Mode 1</p>
+      <h3>Spotting</h3>
+      <p class="desc">A vision-language model finds the scenes and sound events in the picture. Each becomes a memory location with start and end.</p>
+    </figure>
+
+    <figure class="mode">
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/img/mode-recommendation-poster.jpg" aria-label="Demo of the sound recommendation mode">
+          <source src="assets/video/mode-recommendation.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="mode-no">Mode 2</p>
+      <h3>Sound Recommendation</h3>
+      <p class="desc">Searches a sound library by picture, by an existing sound or by a sketch. The hits can be previewed and imported cut to the selection.</p>
+    </figure>
+
+    <figure class="mode">
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/img/mode-generation-poster.jpg" aria-label="Demo of the sound generation mode">
+          <source src="assets/video/mode-generation.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="mode-no">Mode 3</p>
+      <h3>Sound Generation</h3>
+      <p class="desc">Generates sound for the range from the video and an optional prompt and places it on the plugin’s track, in sync with the picture.</p>
+    </figure>
+
+    <figure class="mode">
+      <div class="video-frame">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/img/mode-hybrid-poster.jpg" aria-label="Demo of the hybrid mode">
+          <source src="assets/video/mode-hybrid.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="mode-no">Mode 4</p>
+      <h3>Hybrid</h3>
+      <p class="desc">Spots the events of a whole range, generates a sound for each and uses it to find library recordings, placed per scene on one track per sound.</p>
+    </figure>
+  </div>
+  <p class="note">The four demos were recorded in Pro Tools with the open-source backend. Waiting times are sped up. Watch with sound.</p>
+</section>
+
+<!-- ============ The study ============ -->
+<section class="section wrap" id="study">
+  <div class="section-head">
+    <h2>What the study found</h2>
+    <p>Interviews, a controlled comparison, and free use</p>
+  </div>
+
+  <dl class="facts">
+    <div><dt>5</dt><dd>professionals interviewed about the AI support they envision</dd></div>
+    <div><dt>13</dt><dd>professionals used the plugin in their own Pro Tools environments</dd></div>
+    <div><dt>24&nbsp;h</dt><dd>of use in total, almost</dd></div>
+    <div><dt>4 of 5</dt><dd>rated synthetic reference audio an improvement</dd></div>
+  </dl>
+
+  <div class="findings">
+    <article class="finding sp">
+      <p class="k">Spotting</p>
+      <h3>Marking where sound is needed left authorship intact</h3>
+      <p class="body">When the system only marked where sound was needed, perceived authorship, psychological ownership, expressiveness, and authentic pride did not differ significantly from unaided work.</p>
+    </article>
+    <article class="finding re">
+      <p class="k">Recommendation · Generation</p>
+      <h3>Supplying the sound cost authorship, whatever its source</h3>
+      <p class="body">When the system supplied the sound, authorship, ownership, and pride fell with large effects. Real recordings fared no better than generated sound, but were preferred.</p>
+    </article>
+    <article class="finding pl">
+      <p class="k">Synthetic reference audio</p>
+      <h3>Generated sound as the query, not the result</h3>
+      <p class="body">The method uses generated sound only for retrieving a matching library recording. Four of five participants rated it an improvement, and all expected the sound design to remain their own.</p>
+    </article>
+  </div>
+
+  <p class="note">In the study, spotting was a Wizard-of-Oz component: the markers came from a spotting pass by a professional film sound designer. The hybrid mode was built after the study and assessed by five participants. Whether the sound design would in fact remain theirs requires a hands-on study.</p>
+</section>
+
+<!-- ============ Open source ============ -->
+<section class="section wrap" id="code">
+  <div class="section-head">
+    <h2>Open source</h2>
+    <p>Plugin, services, web UI, installer and index</p>
+  </div>
+
+  <ul class="repos">
+    <li><a href="https://github.com/ai-sound-design/ai-protools-aax" rel="noopener">
+      <span class="name">ai-protools-aax</span><span class="what">The Pro Tools plugin</span><span class="where">GitHub</span></a></li>
+    <li><a href="https://github.com/ai-sound-design/ai-services" rel="noopener">
+      <span class="name">ai-services</span><span class="what">The backend with the AI models: generation, search, spotting and hybrid</span><span class="where">GitHub</span></a></li>
+    <li><a href="https://github.com/ai-sound-design/ai-sound-webui" rel="noopener">
+      <span class="name">ai-sound-webui</span><span class="what">The same modes in the browser, without Pro Tools</span><span class="where">GitHub</span></a></li>
+    <li><a href="https://github.com/ai-sound-design/installer" rel="noopener">
+      <span class="name">installer</span><span class="what">Installs and updates all of it</span><span class="where">GitHub</span></a></li>
+    <li><a href="https://huggingface.co/datasets/ai-sound-design/bbc-sound-index" rel="noopener">
+      <span class="name">bbc-sound-index</span><span class="what">The ready-made search index of the BBC Sound Effects archive, about 33,000 recordings (no audio, BBC terms)</span><span class="where">Hugging Face</span></a></li>
+  </ul>
+
+  <div class="install">
+    <a class="btn" href="https://github.com/ai-sound-design/installer/releases/latest" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>
+      Download the installer
+    </a>
+    <p>One app that installs and updates the backend, the web UI, the Pro Tools plugin and the sound database, for Macs with Apple Silicon and for Windows PCs with an NVIDIA GPU. MIT licensed. The models and the BBC archive keep their own terms.</p>
+  </div>
+</section>
+
+<!-- ============ Cite ============ -->
+<section class="section wrap" id="cite">
+  <div class="cite-grid">
+
+    <div class="cite-block">
+      <div class="section-head"><h2>Cite</h2></div>
+      <div class="bibtex">
+        <button class="copy" type="button" data-copy="#bibtex-paper">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          <span>Copy</span>
+        </button>
+        <!--PAPER-BIBTEX-->
+<pre><code id="bibtex-paper">@misc{weber2026syntheticreferenceaudio,
+  author = {Christoph Johannes Weber and Ludwig Degenhardt and
+            Rodolfo Anes Silveira and Andreas Butz and Sylvia Rothe},
+  title  = {Synthetic Reference Audio: Generated Sound as an
+            Intermediate Step to Real Library Recordings in
+            Film Sound Design},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre>
+        <!--/PAPER-BIBTEX-->
+      </div>
+    </div>
+
+    <div class="cite-block acks">
+      <div class="section-head"><h2>Acknowledgements</h2></div>
+      <p>We thank the professional film sound designers who took part in the expert interviews and the user study for their time and their candid feedback.</p>
+      <p>We also thank the University of Television and Film Munich (HFF München) for its support of this project, and LMU Munich for financing this research. This research was enabled by the Hightech Agenda Bavaria.</p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="footer-inner wrap">
+    <div class="logos">
+      <a href="https://www.hff-muenchen.de" rel="noopener"><img class="logo-hff" src="assets/img/logo-hff.png" width="1615" height="413" loading="lazy" alt="Hochschule für Fernsehen und Film München"></a>
+      <a href="https://www.lmu.de" rel="noopener"><img class="logo-lmu" src="assets/img/logo-lmu.png" width="1262" height="599" loading="lazy" alt="Ludwig-Maximilians-Universität München"></a>
+    </div>
+    <p>Synthetic Reference Audio<br>© 2026 the authors. Code under the MIT License.<br>Frames and clips from <cite>Big Buck Bunny</cite>, © 2008 Blender Foundation, CC&nbsp;BY&nbsp;3.0.</p>
+  </div>
+</footer>
+
+<!-- ============ QR code to the paper ============ -->
+<!--PAPER-QR-->
+<details class="qr-corner">
+  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.5M14 20v-.5"/></svg><span>Paper</span></summary>
+  <div class="qr-card">
+    <img src="assets/img/paper-qr.svg" width="205" height="205" alt="QR code for ai-sound-design.github.io/paper">
+    <p><b>Scan for the paper</b><span class="url">ai-sound-design.github.io/paper</span><small>The preprint is on its way to arXiv. Until it is listed, the code leads to this page.</small></p>
+  </div>
+</details>
+<!--/PAPER-QR-->
+
+<script src="assets/main.js" defer></script>
+</body>
+</html>
