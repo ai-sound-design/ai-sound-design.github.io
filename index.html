@@ -36,13 +36,13 @@
   </ul>
 
   <nav class="links" aria-label="Resources">
-    <!-- The link to the paper, greyed out until the arXiv listing is online. Not edited by hand:
-         python tools/paper_link.py online <arXiv number>  sets it here, in the QR card and in the BibTeX entry. -->
+    <!-- The link to the paper. Not edited by hand: python tools/paper_link.py online <arXiv number>
+         sets it here and in the BibTeX entry. -->
     <!--PAPER-BUTTON-->
-    <span class="btn is-off" aria-disabled="true" title="The preprint is on its way to arXiv">
+    <a class="btn" href="https://arxiv.org/abs/2612.03517" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-      Paper <small>arXiv, soon</small>
-    </span>
+      Paper <small>arXiv</small>
+    </a>
     <!--/PAPER-BUTTON-->
     <a class="btn" href="https://github.com/ai-sound-design" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
@@ -478,14 +478,17 @@
           <span>Copy</span>
         </button>
         <!--PAPER-BIBTEX-->
-<pre><code id="bibtex-paper">@misc{weber2026syntheticreferenceaudio,
-  author = {Christoph Johannes Weber and Ludwig Degenhardt and
-            Rodolfo Anes Silveira and Andreas Butz and Sylvia Rothe},
-  title  = {Synthetic Reference Audio: Generated Sound as an
-            Intermediate Step to Real Library Recordings in
-            Film Sound Design},
-  year   = {2026},
-  note   = {Preprint}
+<pre><code id="bibtex-paper">@misc{weber2026syntheticreferenceaudiogenerated,
+  title         = {Synthetic Reference Audio: Generated Sound as an
+                   Intermediate Step to Real Library Recordings in
+                   Film Sound Design},
+  author        = {Christoph Johannes Weber and Ludwig Degenhardt and
+                   Anes Silveira, Rodolfo and Andreas Butz and Sylvia Rothe},
+  year          = {2026},
+  eprint        = {2612.03517},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.SD},
+  url           = {https://arxiv.org/abs/2612.03517}
 }</code></pre>
         <!--/PAPER-BIBTEX-->
       </div>
@@ -512,17 +515,6 @@
     <p>Synthetic Reference Audio<br>© 2026 the authors. Code under the MIT License.<br>Frames and clips from <cite>Big Buck Bunny</cite>, © 2008 Blender Foundation, CC&nbsp;BY&nbsp;3.0.</p>
   </div>
 </footer>
-
-<!-- ============ QR code to the paper ============ -->
-<!--PAPER-QR-->
-<details class="qr-corner">
-  <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.5M14 20v-.5"/></svg><span>Paper</span></summary>
-  <div class="qr-card">
-    <img src="assets/img/paper-qr.svg" width="205" height="205" alt="QR code for ai-sound-design.github.io/paper">
-    <p><b>Scan for the paper</b><span class="url">ai-sound-design.github.io/paper</span><small>The preprint is on its way to arXiv. Until it is listed, the code leads to this page.</small></p>
-  </div>
-</details>
-<!--/PAPER-QR-->
 
 <script src="assets/main.js" defer></script>
 </body>

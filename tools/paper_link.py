@@ -5,14 +5,13 @@
   python tools/paper_link.py pending             # back to "arXiv, soon"
   python tools/paper_link.py qr                  # draw the QR code again (needs: pip install segno)
 
-The QR code holds a fixed address of the project page, ADDRESS below, and never the arXiv
-address itself. That address forwards to the project page while the preprint is pending and
-to arXiv once it is listed, so the code can go on the page, on slides and into videos before
-the arXiv number exists, and it never has to be drawn again.
-
 `online` and `pending` set everything that depends on the listing: the forward
 (paper/index.html) and, between their markers in index.html, the Paper button in the title
-block, the card with the QR code and the BibTeX entry. Both can be run again at any time.
+block and the BibTeX entry. Both can be run again at any time.
+
+The QR code (assets/img/paper-qr.png and .svg, for slides, posters and video; the page itself
+does not show it) holds a fixed address of the project page, ADDRESS below, and never the
+arXiv address: the forward at that address leads to arXiv, so the code never has to change.
 """
 from __future__ import annotations
 
@@ -26,9 +25,6 @@ SHOWN = ADDRESS.split("//", 1)[1]
 
 ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>'
         '<path d="M14 3v5h5M9 13h6M9 17h6"/></svg>')
-QR_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/>'
-           '<path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v.5M14 20v-.5"/></svg>')
-
 BUTTON = {
     "pending": """    <span class="btn is-off" aria-disabled="true" title="The preprint is on its way to arXiv">
       %(icon)s
@@ -40,30 +36,21 @@ BUTTON = {
     </a>""",
 }
 
-CARD = """<details class="qr-corner">
-  <summary>%(qr_icon)s<span>Paper</span></summary>
-  <div class="qr-card">
-    <img src="assets/img/paper-qr.svg" width="205" height="205" alt="QR code for %(shown)s">
-    <p><b>Scan for the paper</b><span class="url">%(shown)s</span><small>%(line)s</small></p>
-  </div>
-</details>"""
-LINE = {
-    "pending": "The preprint is on its way to arXiv. Until it is listed, the code leads to this page.",
-    "online": 'The code leads to <a href="%(url)s" rel="noopener">arXiv:%(id)s</a>.',
-}
-
-BIBTEX = """<pre><code id="bibtex-paper">@misc{weber2026syntheticreferenceaudio,
-  author = {Christoph Johannes Weber and Ludwig Degenhardt and
-            Rodolfo Anes Silveira and Andreas Butz and Sylvia Rothe},
-  title  = {Synthetic Reference Audio: Generated Sound as an
-            Intermediate Step to Real Library Recordings in
-            Film Sound Design},
-  year   = {2026},
+# The key is the one arXiv exports. "Anes Silveira, Rodolfo": a compound surname, as Google Scholar lists him; written
+# "Rodolfo Anes Silveira", BibTeX would take Silveira alone for the surname
+BIBTEX = """<pre><code id="bibtex-paper">@misc{weber2026syntheticreferenceaudiogenerated,
+  title         = {Synthetic Reference Audio: Generated Sound as an
+                   Intermediate Step to Real Library Recordings in
+                   Film Sound Design},
+  author        = {Christoph Johannes Weber and Ludwig Degenhardt and
+                   Anes Silveira, Rodolfo and Andreas Butz and Sylvia Rothe},
+  year          = {2026},
 %(last)s
 }</code></pre>"""
 LAST = {
-    "pending": "  note   = {Preprint}",
-    "online": "  eprint        = {%(id)s},\n  archivePrefix = {arXiv},\n  primaryClass  = {%(primary)s}",
+    "pending": "  note          = {Preprint}",
+    "online": ("  eprint        = {%(id)s},\n  archivePrefix = {arXiv},\n  primaryClass  = {%(primary)s},\n"
+               "  url           = {https://arxiv.org/abs/%(id)s}"),
 }
 
 FORWARD = """<!DOCTYPE html>
@@ -106,13 +93,12 @@ def arxiv_id(given: str) -> str:
     return found.group(1)
 
 
-def write_state(state: str, number: str = "", primary: str = "cs.HC") -> None:
-    values = {"icon": ICON, "qr_icon": QR_ICON, "shown": SHOWN, "id": number, "primary": primary,
+def write_state(state: str, number: str = "", primary: str = "cs.SD") -> None:
+    values = {"icon": ICON, "id": number, "primary": primary,
               "url": "https://arxiv.org/abs/" + number}
     page = SITE / "index.html"
     text = page.read_text(encoding="utf-8")
     text = between(text, "PAPER-BUTTON", BUTTON[state] % values)
-    text = between(text, "PAPER-QR", CARD % {**values, "line": LINE[state] % values})
     text = between(text, "PAPER-BIBTEX", BIBTEX % {"last": LAST[state] % values})
     page.write_text(text, encoding="utf-8", newline="\n")
 
@@ -120,7 +106,7 @@ def write_state(state: str, number: str = "", primary: str = "cs.HC") -> None:
     forward = SITE / "paper" / "index.html"
     forward.parent.mkdir(exist_ok=True)
     forward.write_text(FORWARD % {"to": to, "text": FORWARD_TEXT[state] % {"to": to, "id": number}}, encoding="utf-8", newline="\n")
-    print("paper %s: Paper button, QR card and BibTeX in index.html; %s forwards to %s"
+    print("paper %s: Paper button and BibTeX in index.html; %s forwards to %s"
           % (state + (" as arXiv:" + number if number else ""), SHOWN, values["url"] if state == "online" else "the project page"))
 
 
@@ -134,7 +120,7 @@ def draw_qr() -> None:
     # the quiet zone of four modules is part of both files, so they can be placed anywhere
     code.save(str(images / "paper-qr.svg"), border=4, dark="#080b10", light="#ffffff", xmldecl=False, svgns=True, nl=False, omitsize=True)
     code.save(str(images / "paper-qr.png"), border=4, scale=24, dark="#000000", light="#ffffff")
-    print("QR code for %s (version %s, error correction %s): assets/img/paper-qr.svg for the page, paper-qr.png for slides and video"
+    print("QR code for %s (version %s, error correction %s): assets/img/paper-qr.png and .svg, for slides, posters and video"
           % (ADDRESS, code.version, code.error))
 
 
@@ -143,7 +129,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     online = commands.add_parser("online", help="the preprint is listed on arXiv")
     online.add_argument("arxiv", help="arXiv number or address, e.g. 2612.01234")
-    online.add_argument("--primary-class", default="cs.HC", help="primary class for the BibTeX entry (default: cs.HC)")
+    online.add_argument("--primary-class", default="cs.SD", help="primary class for the BibTeX entry, as arXiv lists it (default: cs.SD)")
     commands.add_parser("pending", help='back to "arXiv, soon"')
     commands.add_parser("qr", help="draw the QR code again")
     args = parser.parse_args()

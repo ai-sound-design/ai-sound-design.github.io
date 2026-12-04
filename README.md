@@ -1,21 +1,21 @@
 # Synthetic Reference Audio
 
-Project page for *Synthetic Reference Audio: Generated Sound as an Intermediate Step to Real Library Recordings in Film Sound Design*, with the method, listening examples, the tool and the links to the open-source [plugin, services, web UI, installer and index](https://github.com/ai-sound-design).
+Project page for *Synthetic Reference Audio: Generated Sound as an Intermediate Step to Real Library Recordings in Film Sound Design* ([arXiv:2612.03517](https://arxiv.org/abs/2612.03517)), with the method, listening examples, the tool and the links to the open-source [plugin, services, web UI, installer and index](https://github.com/ai-sound-design).
 
-The page is plain static HTML for GitHub Pages, served from the root of `main`: `index.html`, `paper/index.html` (where the QR code leads) and everything under `assets/` (styles, script, self-hosted fonts, images, videos and the listening examples). `tools/` is not part of the page.
+The page is plain static HTML for GitHub Pages, served from the root of `main`: `index.html`, `paper/index.html` (where the QR code leads, see below) and everything under `assets/` (styles, script, self-hosted fonts, images, videos and the listening examples). `tools/` is not part of the page.
 
 ## The link to the paper
 
-Until the preprint is listed on arXiv the **Paper** button in the title block is greyed out. Once it is, one command sets the link everywhere:
+The **Paper** button in the title block and the BibTeX entry point to the arXiv listing. They were set, and can be set again, with one command:
 
 ```bash
 python tools/paper_link.py online 2612.01234   # the arXiv number, or its address
 python tools/paper_link.py pending             # back to "arXiv, soon"
 ```
 
-It writes the Paper button, the card with the QR code in the corner of the window and the BibTeX entry under **Cite** (all between their markers in `index.html`), and the forward in `paper/index.html`.
+It writes the Paper button and the BibTeX entry under **Cite** (both between their markers in `index.html`), and the forward in `paper/index.html`.
 
-The QR code (`assets/img/paper-qr.svg` on the page, `paper-qr.png` for slides and video) does not hold the arXiv address but `https://ai-sound-design.github.io/paper`. That address forwards to the project page while the preprint is pending and to arXiv afterwards, so the code is final from the start and can be used before the arXiv number exists. It only has to be drawn again if the page moves to another address: change `ADDRESS` in `tools/paper_link.py`, then `pip install segno` and `python tools/paper_link.py qr`.
+The QR code (`assets/img/paper-qr.png` and `paper-qr.svg`, for slides, posters and video; the page itself does not show it) does not hold the arXiv address but `https://ai-sound-design.github.io/paper`. That address forwards to the project page while the preprint is pending and to arXiv afterwards, so the code is final from the start and can be used before the arXiv number exists. It only has to be drawn again if the page moves to another address: change `ADDRESS` in `tools/paper_link.py`, then `pip install segno` and `python tools/paper_link.py qr`.
 
 ## Listening examples
 

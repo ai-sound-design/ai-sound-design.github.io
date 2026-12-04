@@ -261,17 +261,6 @@
     });
   });
 
-  /* ---------- QR card in the corner: closes on Escape and on a click elsewhere ---------- */
-  var corner = document.querySelector('.qr-corner');
-  if (corner) {
-    document.addEventListener('click', function (event) {
-      if (corner.open && !corner.contains(event.target)) { corner.open = false; }
-    });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && corner.open) { corner.open = false; corner.querySelector('summary').focus(); }
-    });
-  }
-
   function selectText(node) {
     var range = document.createRange();
     range.selectNodeContents(node);
