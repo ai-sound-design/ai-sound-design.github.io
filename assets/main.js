@@ -27,10 +27,20 @@
      The video is the clock. The two soundtracks are audio elements that run along with it;
      the switch only mutes and unmutes them, so the change is immediate and in place.
      Played through, a clip runs once per stage, in the order of the method: the silent
-     picture, the generated reference, the library recordings. Then it stops. */
+     picture, the generated reference, the library recordings. Then it stops.
+     The soundtracks start when the picture is really moving (the video's "playing" event),
+     not when it is asked to, and stop while it waits for data: on phones the picture takes
+     a moment to start again after a rewind. Only the audible track is kept in step, and
+     by its speed: a little faster or slower until it is back with the picture. A seek is
+     the last resort, for a large gap and not more than once in a while, because on phones
+     every seek stalls the sound for a moment and repeated seeks are heard as stutter. */
   var examples = slice(document.querySelectorAll('[data-example]'));
   var names = { none: 'Silent picture', gen: 'Generated reference', lib: 'Library recordings' };
   var order = ['none', 'gen', 'lib'];
+  var CLOSE = 0.04;    /* seconds: closer than this, the track runs at normal speed */
+  var FAR = 0.5;       /* seconds: farther than this, the track is set to the picture's time */
+  var NUDGE = 0.08;    /* the most the speed is changed by, to catch up: 8 % */
+  var REST = 2000;     /* milliseconds between two seeks */
 
   var clock = function (seconds) {
     seconds = Math.max(0, Math.floor(seconds || 0));
@@ -46,6 +56,7 @@
     var radios = slice(example.querySelectorAll('.ex-switch [role="radio"]'));
     var audible = example.getAttribute('data-on') || order[0];
     var frame = 0;
+    var corrected = 0;
     if (!video) { return; }
 
     /* how far the running pass has come, for the bar on the stage that is playing */
@@ -54,13 +65,36 @@
       frame = video.paused ? 0 : window.requestAnimationFrame(progress);
     };
 
-    var align = function (force) {
+    var setTo = function (audio, seconds) {
+      try { audio.currentTime = seconds; } catch (e) { /* not seekable yet */ }
+    };
+    /* every track to the picture's time: before the soundtracks start */
+    var alignAll = function () { audios.forEach(function (audio) { setTo(audio, video.currentTime); }); };
+    var rate = function (audio, value) {
+      if (Math.abs(audio.playbackRate - value) > 0.001) { try { audio.playbackRate = value; } catch (e) { /* not supported */ } }
+    };
+    /* while playing: only the track that is heard; by its speed, and by a seek only when far off */
+    var keepInStep = function () {
+      if (video.seeking || video.readyState < 3) { return; }
       audios.forEach(function (audio) {
-        if (force || Math.abs(audio.currentTime - video.currentTime) > 0.09) {
-          try { audio.currentTime = video.currentTime; } catch (e) { /* not seekable yet */ }
+        if (audio.muted || audio.paused || audio.seeking) { rate(audio, 1); return; }
+        var ahead = audio.currentTime - video.currentTime;
+        if (Math.abs(ahead) > FAR) {
+          if (Date.now() - corrected > REST) { rate(audio, 1); setTo(audio, video.currentTime); corrected = Date.now(); }
+        } else if (Math.abs(ahead) > CLOSE) {
+          rate(audio, 1 - Math.max(-NUDGE, Math.min(NUDGE, ahead)));
+        } else {
+          rate(audio, 1);
         }
       });
     };
+    var startTracks = function () {
+      audios.forEach(function (audio) { rate(audio, 1); });
+      alignAll();
+      corrected = Date.now();
+      audios.forEach(function (audio) { quiet(audio.play()); });
+    };
+    var stopTracks = function () { audios.forEach(function (audio) { audio.pause(); }); };
 
     var show = function () {
       example.setAttribute('data-on', audible);
@@ -71,21 +105,23 @@
         radio.tabIndex = on ? 0 : -1;
       });
       if (badge) { badge.textContent = names[audible] || ''; }
+      /* the track that just became audible starts in step */
+      if (!video.paused) {
+        audios.forEach(function (audio) { if (!audio.muted) { setTo(audio, video.currentTime); corrected = Date.now(); } });
+      }
     };
 
     var play = function () {
       examples.forEach(function (other) { if (other !== example) { var v = other.querySelector('.ex-video'); if (v) { v.pause(); } } });
       slice(document.querySelectorAll('.video-frame video')).forEach(function (v) { v.pause(); });
-      align(true);
-      quiet(video.play());
-      audios.forEach(function (audio) { quiet(audio.play()); });
+      quiet(video.play());   /* the soundtracks follow on "playing" */
     };
     var pause = function () { video.pause(); };
     var toggle = function () { if (video.paused) { play(); } else { pause(); } };
 
     var rewind = function () {
       video.currentTime = 0;
-      audios.forEach(function (audio) { try { audio.currentTime = 0; } catch (e) { /* not seekable yet */ } });
+      audios.forEach(function (audio) { setTo(audio, 0); });
     };
 
     video.muted = true;
@@ -94,8 +130,10 @@
       example.classList.add('is-playing');
       if (!frame) { frame = window.requestAnimationFrame(progress); }
     });
+    video.addEventListener('playing', startTracks);
+    video.addEventListener('waiting', stopTracks);
     video.addEventListener('pause', function () {
-      audios.forEach(function (audio) { audio.pause(); });
+      stopTracks();
       /* at the end of a pass the next stage follows at once: the player stays in its playing state */
       if (!video.ended) { example.classList.remove('is-playing'); }
     });
@@ -105,8 +143,7 @@
       show();
       rewind();
       if (next) {
-        quiet(video.play());
-        audios.forEach(function (audio) { quiet(audio.play()); });
+        quiet(video.play());   /* the soundtracks follow on "playing", once the picture moves again */
       } else {
         example.classList.remove('is-playing');
         example.style.setProperty('--p', '0');
@@ -114,7 +151,7 @@
     });
     video.addEventListener('timeupdate', function () {
       var now = video.currentTime;
-      if (!video.paused) { align(false); }
+      if (!video.paused) { keepInStep(); }
       if (seek && document.activeElement !== seek) { seek.value = video.duration ? Math.round(now / video.duration * 1000) : 0; }
       if (time) { time.textContent = clock(now) + ' / ' + clock(Math.round(video.duration)); }
     });
@@ -127,7 +164,8 @@
       seek.addEventListener('input', function () {
         if (!video.duration) { return; }
         video.currentTime = Math.min(seek.value / 1000 * video.duration, video.duration - 0.05);
-        align(true);
+        alignAll();
+        corrected = Date.now();
         progress();
       });
     }
